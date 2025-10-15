@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rest API Guide</title>
+</head>
+<body>
+    <header>
+        <h1>Rest API Guide</h1>
+    </header>
+    <div class="container">
+        <h2>CodeSandBox</h2>
+        <p>Esimene me peame tegema et me avame <strong>CodeSandBox</strong> veebileht või VS Code</p>
+        <p>Kirjutame terminal'is <strong>npm init -y</strong></p>
+        <p>Pärast me saame vaata, et meil on fail <strong>index.js</strong> ja <strong>package.json</strong> seal me kirjutame sellest koodi</p>
+        
+        <pre><code>
+            // index.js
+const express = require("express");
+const cors = require("cors");
+const path = require("path");
+
+const app = express();
+app.use(cors());
+app.use(express.json());
+
+// Раздаём статику из /public (там будет admin.html)
+app.use("/", express.static(path.join(__dirname, "public")));
+
+// Демо-данные
+let widgets = [
+  { id: 1, name: "Foo", price: 9.99 },
+  { id: 2, name: "Bar", price: 19.99 },
+  { id: 3, name: "Baz", price: 29.99 },
+];
+
+// GET /widgets — список
+app.get("/widgets", (req, res) => {
+  res.json(widgets);
+});
+
+// GET /widgets/:id — один элемент
+app.get("/widgets/:id", (req, res) => {
+  const id = Number(req.params.id);
+  const w = widgets.find((x) => x.id === id);
+  if (!w) return res.status(404).json({ error: "Widget not found" });
+  res.json(w);
+});
+
+// POST /widgets — добавить 
+app.post("/widgets", (req, res) => {
+  const { name, price } = req.body;
+
+  if (!name || typeof name !== "string" || name.trim() === "")
+    return res.status(400).json({ error: 'Field "name" is required (string).' });
+
+  if (price === undefined || isNaN(Number(price)) || Number(price) < 0)
+    return res.status(400).json({ error: 'Field "price" is required (number ≥ 0).' });
+
+  const newWidget = {
+    id: widgets.length + 1,
+    name: name.trim(),
+    price: Number(price),
+  };
+
+  widgets.push(newWidget);
+  res.status(201).json(newWidget);
+});
+
+// DELETE /widgets/:id — удалить
+app.delete("/widgets/:id", (req, res) => {
+  const id = Number(req.params.id);
+  const idx = widgets.findIndex((x) => x.id === id);
+  if (idx === -1) return res.status(404).json({ error: "Widget not found" });
+  const removed = widgets.splice(idx, 1)[0];
+  res.json({ deleted: removed });
+});
+
+// PUT /widgets/:id — обновить
+app.put("/widgets/:id", (req, res) => {
+  const id = Number(req.params.id);
+  const w = widgets.find((x) => x.id === id);
+  if (!w) return res.status(404).json({ error: "Widget not found" });
+
+  const { name, price } = req.body;
+  if (name !== undefined) {
+    if (typeof name !== "string" || name.trim() === "")
+      return res.status(400).json({ error: 'Field "name" must be non-empty string.' });
+    w.name = name.trim();
+  }
+  if (price !== undefined) {
+    if (isNaN(Number(price)) || Number(price) < 0)
+      return res.status(400).json({ error: 'Field "price" must be number ≥ 0.' });
+    w.price = Number(price);
+  }
+  res.json(w);
+});
+
+// Старт
+const PORT = process.env.PORT || 8080;
+app.listen(PORT, () => {
+  console.log(`API running at http://localhost:${PORT}`);
+});
+
+
+
+</code></pre>
+    <pre><code>{
+  "name": "rest-api-csb",
+  "version": "1.0.0",
+  "main": "index.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.19.2"
+  }
+}
+</code></pre>
+
+    <p>Pärast installerida <strong>express</strong> ja <strong>cors</strong>:</p>
+    <pre><code>npm install express cors</code></pre>
+    <img src="img/installing.png" alt="Express n cors installing">
+    <p>Ja nii kirjutame terminal'is:</p>
+    <pre><code>node index.js</code></pre>
+    <p>Ja me saame vaata widgets veebilehel</p>
+    <img src="img/widgets.png" alt="Widgets">
+
+    <h2>Lisa andmed</h2>
+    <p>Teeme uus kaust ja fail näiteks: <strong>public/admin.html</strong></p>
+    <img src="img/admin.html.png" alt="Admin.html file">
+    <p>Ja kirjutame node index.js</p>
+    <img src="img/adminpanel.png" alt="admin panel">
+    <img src="img/addedData.png" alt="Added data">
+    </div>
+</body>
+</html>
